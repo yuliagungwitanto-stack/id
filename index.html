@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Tanda Pengenal ASN - Pemerintah Provinsi Jawa Tengah</title>
+    <!-- Tailwind CSS untuk antarmuka modern & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- html2canvas untuk fitur download kartu sebagai PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Ukuran presisi kartu Tanda Pengenal: 5.5 cm x 8.5 cm */
+        .id-card {
+            width: 5.5cm;
+            height: 8.5cm;
+            position: relative;
+            background-color: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 0.25cm;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        /* Background gelombang merah menggunakan <img> agar 100% presisi saat di-download html2canvas & di-print */
+        .wave-top-front {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2.05cm;
+            pointer-events: none;
+            z-index: 1;
+            display: block;
+        }
+
+        .wave-top-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1.65cm;
+            pointer-events: none;
+            z-index: 1;
+            display: block;
+        }
+
+        .wave-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1.85cm;
+            pointer-events: none;
+            z-index: 1;
+            display: block;
+        }
+
+        /* Ukuran presisi foto ASN: 2 cm x 3 cm dengan latar abu-abu */
+        .id-photo-box {
+            width: 2.35cm;
+            height: 3.5cm;
+            background-color: #a3a3a3;
+            border-radius: 0.15cm;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+        }
+
+        .id-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        /* Skala preview di layar agar nyaman dilihat (tidak mempengaruhi ukuran print) */
+        .preview-wrapper {
+            transform: scale(1.25);
+            transform-origin: top center;
+            margin-bottom: 2.2cm;
+        }
+
+        @media (max-width: 640px) {
+            .preview-wrapper {
+                transform: scale(1.1);
+                margin-bottom: 1.2cm;
+            }
+        }
+
+        /* Pengaturan khusus saat Cetak (Print) */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 1cm;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                gap: 0.8cm !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .preview-wrapper {
+                transform: none !important;
+                margin: 0 !important;
+            }
+            .id-card {
+                box-shadow: none !important;
+                border: 1px dashed #cbd5e1 !important; /* Garis potong tipis */
+                page-break-inside: avoid;
+            }
+            .card-label {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Aplikasi -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-red-700 flex items-center justify-center text-white font-bold shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Generator Tanda Pengenal ASN</h1>
+                    <p class="text-xs text-slate-500">Pemerintah Provinsi Jawa Tengah • Ukuran Presisi 5,5 × 8,5 cm</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="saveToLocalStorage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer" title="Simpan draft data ke browser">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    Simpan Data
+                </button>
+                <button onclick="downloadCard('card-front', 'Tanda_Pengenal_Depan')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download Depan
+                </button>
+                <button onclick="downloadCard('card-back', 'Tanda_Pengenal_Belakang')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download Belakang
+                </button>
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Cetak / PDF (5,5 × 8,5 cm)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notifikasi Toast (pengganti alert) -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+        <span id="toast-message">Berhasil</span>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Panel Kiri: Formulir Pengisian Data -->
+            <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Tab Navigasi Form -->
+                <div class="flex border-b border-slate-200 bg-slate-50">
+                    <button id="tab-btn-front" onclick="switchTab('front')" class="flex-1 py-3 px-4 text-sm font-semibold text-red-700 border-b-2 border-red-700 bg-white transition">
+                        Data Bagian Depan
+                    </button>
+                    <button id="tab-btn-back" onclick="switchTab('back')" class="flex-1 py-3 px-4 text-sm font-semibold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition">
+                        Data Bagian Belakang
+                    </button>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <!-- Form Bagian Depan -->
+                    <div id="tab-front" class="space-y-4">
+                        <div>
+                            <label for="input-opd" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Nama Perangkat Daerah</label>
+                            <input type="text" id="input-opd" value="DINAS PENDIDIKAN" placeholder="Contoh: DINAS PENDIDIKAN" oninput="updateCard()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="input-nama" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Nama Lengkap & Gelar ASN</label>
+                            <input type="text" id="input-nama" value="YULI AGUNG WITANTO, S.Kom" placeholder="Contoh: YULI AGUNG WITANTO, S.Kom" oninput="updateCard()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                            <p class="text-[11px] text-slate-400 mt-1">*Otomatis mengisi bagian Nama di sisi belakang kartu.</p>
+                        </div>
+
+                        <div>
+                            <label for="input-nip" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">NIP ASN</label>
+                            <input type="text" id="input-nip" value="197907012022211003" placeholder="Contoh: 197907012022211003" oninput="updateCard()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                            <p class="text-[11px] text-slate-400 mt-1">*Otomatis mengisi bagian NIP di sisi belakang kartu.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Foto ASN (Rasio 2 × 3 cm)</label>
+                            <div class="flex items-center gap-2">
+                                <label class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 border-dashed rounded-xl cursor-pointer transition text-xs text-slate-700 font-semibold">
+                                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Upload Foto ASN
+                                    <input type="file" id="input-photo" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'photo')">
+                                </label>
+                                <button type="button" onclick="resetPhoto()" class="px-3 py-2.5 bg-white hover:bg-red-50 text-red-600 border border-slate-300 rounded-xl transition text-xs font-semibold cursor-pointer" title="Kembalikan ke siluet default">
+                                    Reset
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">*Otomatis dipotong proporsional dengan latar belakang abu-abu.</p>
+                        </div>
+                    </div>
+
+                    <!-- Form Bagian Belakang -->
+                    <div id="tab-back" class="space-y-4 hidden">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="input-jabatan" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Jabatan</label>
+                                <input type="text" id="input-jabatan" value="Guru Ahli Pertama" placeholder="Isi jabatan" oninput="updateCard()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                            </div>
+                            <div>
+                                <label for="input-goldar" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Golongan Darah</label>
+                                <select id="input-goldar" onchange="updateCard()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition bg-white">
+                                    <option value="O">O</option>
+                                    <option value="A">A</option>
+                                    <option value="B" selected>B</option>
+                                    <option value="AB">AB</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-unit" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Unit Kerja</label>
+                            <input type="text" id="input-unit" value="SMK Negeri 1 Mondokan" oninput="updateCard()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="input-alamat" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Alamat Kantor</label>
+                            <textarea id="input-alamat" rows="2" oninput="updateCard()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition resize-none">Jl. Mondokan - Sukodono Km. 1 Kedawung, Mondokan, Sragen</textarea>
+                        </div>
+
+                        <hr class="border-slate-200">
+                        <p class="text-xs font-bold text-red-700 uppercase tracking-wider">Penandatangan (Kepala Perangkat Daerah)</p>
+
+                        <div>
+                            <label for="input-kepala-jabatan" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Jabatan Kepala Perangkat Daerah</label>
+                            <input type="text" id="input-kepala-jabatan" value="SEKRETARIS DAERAH PROVINSI JAWA TENGAH" oninput="updateCard()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="input-kepala-nama" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Nama Kepala</label>
+                            <input type="text" id="input-kepala-nama" value="SUMARNO, S.E., Ak., M.M." oninput="updateCard()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="input-kepala-pangkat" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Pangkat</label>
+                                <input type="text" id="input-kepala-pangkat" value="Pembina Utama Madya" oninput="updateCard()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                            </div>
+                            <div>
+                                <label for="input-kepala-nip" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">NIP Kepala</label>
+                                <input type="text" id="input-kepala-nip" value="197005141992021001" oninput="updateCard()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Ikon / Stempel Tanda Tangan Elektronik</label>
+                            <label class="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition text-xs text-slate-600 font-medium">
+                                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                Ganti Gambar TTE / Stempel (Opsional)
+                                <input type="file" id="input-tte" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'tte')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Panel Kiri: Formulir Pengisian Data -->
+            <!-- Panel Kanan: Preview Langsung & Area Cetak -->
+            <section class="lg:col-span-7 flex flex-col items-center">
+                <div class="print-area flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-12 w-full">
+
+                    <!-- KARTU DEPAN (5.5 cm x 8.5 cm) -->
+                    <div class="flex flex-col items-center">
+                        <span class="card-label mb-3 text-xs font-bold text-slate-500 uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                            Tampak Depan (5,5 × 8,5 cm)
+                        </span>
+                        <div class="preview-wrapper">
+                            <div id="card-front" class="id-card flex flex-col items-center justify-between text-center">
+                                <!-- Background Gradasi Gelombang Merah Atas (Presisi Lampiran) -->
+                                <img class="wave-top-front" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L220,0 L220,76 C155,15 70,15 0,46 Z' fill='%23a80000'/%3E%3Cpath d='M0,0 L220,0 L220,58 C150,5 70,12 0,42 Z' fill='%23e11d1d'/%3E%3Cpath d='M0,0 L165,0 C95,2 38,14 0,32 Z' fill='%238b0000'/%3E%3C/svg%3E">
+
+                                <!-- Background Gradasi Gelombang Merah Bawah (Presisi Lampiran) -->
+                                <img class="wave-bottom" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90' preserveAspectRatio='none'%3E%3Cpath d='M0,12 C62,65 148,72 220,34 L220,90 L0,90 Z' fill='%23a80000'/%3E%3Cpath d='M0,34 C58,76 142,68 220,38 L220,90 L0,90 Z' fill='%23e11d1d'/%3E%3Cpath d='M0,56 C70,86 155,82 220,56 L220,90 L0,90 Z' fill='%238b0000'/%3E%3C/svg%3E">
+
+                                <!-- Konten Utama Depan -->
+                                <div class="relative z-10 flex flex-col items-center w-full h-full px-3 pt-[0.22cm] pb-[1.55cm]">
+                                    <!-- Logo Provinsi Jawa Tengah -->
+                                    <div class="w-[1.25cm] h-[1.25cm] flex items-center justify-center mb-[0.14cm]">
+                                        <img id="front-logo" src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Coat_of_arms_of_Central_Java.svg" alt="Logo Jawa Tengah" crossorigin="anonymous" class="max-w-full max-h-full object-contain drop-shadow-sm">
+                                    </div>
+
+                                    <!-- Header Teks Instansi -->
+                                    <div class="text-slate-900 font-extrabold uppercase leading-[1.15] tracking-tight mb-[0.38cm]" style="font-size: 10.5px;">
+                                        <div>PEMERINTAH</div>
+                                        <div>PROVINSI JAWA TENGAH</div>
+                                        <div id="preview-opd" class="mt-[1px]">DINAS PENDIDIKAN</div>
+                                    </div>
+
+                                    <!-- Kotak Foto ASN (Diperbesar proporsional, Latar Abu-abu) -->
+                                    <div class="id-photo-box mb-[0.16cm]">
+                                        <img id="preview-photo" src="" alt="Foto ASN" class="hidden">
+                                        <!-- Siluet Default bila foto belum diupload -->
+                                        <svg id="photo-placeholder" class="w-full h-full text-black mt-2" viewBox="0 0 100 130" fill="currentColor">
+                                            <path d="M50 22 C36 22 27 33 27 49 C27 63 35 74 44 77 L44 84 C32 88 12 96 10 112 L10 130 L90 130 L90 112 C88 96 68 88 56 84 L56 77 C65 74 73 63 73 49 C73 33 64 22 50 22 Z"/>
+                                        </svg>
+                                    </div>
+
+                                    <!-- Nama Lengkap & NIP -->
+                                    <div class="w-full px-1">
+                                        <div id="preview-nama-depan" class="font-extrabold text-slate-900 uppercase leading-tight break-words" style="font-size: 10px;">
+                                            YULI AGUNG WITANTO, S.Kom
+                                        </div>
+                                        <div class="font-bold text-slate-800 mt-[2px]" style="font-size: 8.5px;">
+                                            NIP <span id="preview-nip-depan">197907012022211003</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KARTU BELAKANG (5.5 cm x 8.5 cm) -->
+                    <div class="flex flex-col items-center">
+                        <span class="card-label mb-3 text-xs font-bold text-slate-500 uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                            Tampak Belakang (5,5 × 8,5 cm)
+                        </span>
+                        <div class="preview-wrapper">
+                            <div id="card-back" class="id-card flex flex-col justify-between text-left">
+                                <!-- Background Gradasi Gelombang Merah Atas (Presisi Lampiran) -->
+                                <img class="wave-top-back" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='75' viewBox='0 0 220 75' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L220,0 L220,66 C160,12 65,12 0,36 Z' fill='%23a80000'/%3E%3Cpath d='M0,0 L220,0 L220,48 C150,4 65,8 0,32 Z' fill='%23e11d1d'/%3E%3Cpath d='M0,0 L160,0 C90,2 38,10 0,24 Z' fill='%238b0000'/%3E%3C/svg%3E">
+
+                                <!-- Watermark Logo Samar di Tengah -->
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.07]">
+                                    <img id="back-watermark-logo" src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Coat_of_arms_of_Central_Java.svg" crossorigin="anonymous" alt="" class="w-[3.4cm] h-[3.4cm] object-contain">
+                                </div>
+
+                                <!-- Background Gradasi Gelombang Merah Bawah (Presisi Lampiran) -->
+                                <img class="wave-bottom" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90' preserveAspectRatio='none'%3E%3Cpath d='M0,12 C62,65 148,72 220,34 L220,90 L0,90 Z' fill='%23a80000'/%3E%3Cpath d='M0,34 C58,76 142,68 220,38 L220,90 L0,90 Z' fill='%23e11d1d'/%3E%3Cpath d='M0,56 C70,86 155,82 220,56 L220,90 L0,90 Z' fill='%238b0000'/%3E%3C/svg%3E">
+
+                                <!-- Konten Utama Belakang -->
+                                <div class="relative z-10 flex flex-col w-full h-full px-[0.3cm] pt-[1.15cm] pb-[1.25cm]">
+                                    <!-- Tabel Biodata ASN -->
+                                    <table class="w-full text-slate-900 leading-[1.3]" style="font-size: 7.6px; border-collapse: collapse;">
+                                        <tbody>
+                                            <tr class="align-top">
+                                                <td class="w-[1.38cm] font-semibold pb-[2.5px]">Nama</td>
+                                                <td class="w-[0.15cm] pb-[2.5px]">:</td>
+                                                <td id="preview-nama-belakang" class="font-semibold pb-[2.5px]">YULI AGUNG WITANTO, S.Kom</td>
+                                            </tr>
+                                            <tr class="align-top">
+                                                <td class="font-semibold pb-[2.5px]">NIP</td>
+                                                <td class="pb-[2.5px]">:</td>
+                                                <td id="preview-nip-belakang" class="font-semibold pb-[2.5px]">197907012022211003</td>
+                                            </tr>
+                                            <tr class="align-top">
+                                                <td class="font-semibold pb-[2.5px]">Jabatan</td>
+                                                <td class="pb-[2.5px]">:</td>
+                                                <td id="preview-jabatan" class="font-semibold pb-[2.5px]">Guru Ahli Pertama</td>
+                                            </tr>
+                                            <tr class="align-top">
+                                                <td class="font-semibold pb-[2.5px]">Unit Kerja</td>
+                                                <td class="pb-[2.5px]">:</td>
+                                                <td id="preview-unit" class="font-semibold pb-[2.5px]">SMK Negeri 1 Mondokan</td>
+                                            </tr>
+                                            <tr class="align-top">
+                                                <td class="font-semibold pb-[2.5px]">Gol. Darah</td>
+                                                <td class="pb-[2.5px]">:</td>
+                                                <td id="preview-goldar" class="font-semibold pb-[2.5px]">B</td>
+                                            </tr>
+                                            <tr class="align-top">
+                                                <td class="font-semibold">Alamat</td>
+                                                <td>:</td>
+                                                <td id="preview-alamat" class="font-semibold">Jl. Mondokan - Sukodono Km. 1 Kedawung, Mondokan, Sragen</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                    <!-- Bagian Kepala Perangkat Daerah & Tanda Tangan Elektronik -->
+                                    <div class="mt-auto pl-[0.75cm] text-slate-900">
+                                        <div id="preview-kepala-jabatan" class="font-extrabold uppercase leading-[1.15] mb-[0.16cm]" style="font-size: 9.6px;">
+                                            SEKRETARIS DAERAH PROVINSI JAWA TENGAH
+                                        </div>
+
+                                        <!-- Blok TTE -->
+                                        <div class="flex items-center gap-[0.15cm] mb-[0.16cm]">
+                                            <div class="w-[1cm] h-[1cm] rounded-full border border-slate-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs">
+                                                <img id="preview-tte-img" src="" alt="TTE" class="w-full h-full object-contain hidden">
+                                                <!-- SVG Ikon TTE Default -->
+                                                <svg id="tte-placeholder" class="w-full h-full p-[2px]" viewBox="0 0 60 60">
+                                                    <circle cx="30" cy="30" r="27" fill="#0f2942" stroke="#94a3b8" stroke-width="2"/>
+                                                    <circle cx="30" cy="30" r="20" fill="#1e40af" stroke="#e2e8f0" stroke-width="1"/>
+                                                    <path d="M22 36 L34 24 M30 22 L38 30 L34 34 L26 26 Z" stroke="#facc15" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                                    <circle cx="37" cy="23" r="4" fill="#facc15"/>
+                                                </svg>
+                                            </div>
+                                            <div class="text-slate-500 leading-[1.2]" style="font-size: 7.2px;">
+                                                Ditandatangani secara<br>elektronik oleh :
+                                            </div>
+                                        </div>
+
+                                        <!-- Nama, Pangkat, NIP Kepala -->
+                                        <div class="leading-[1.22]">
+                                            <div id="preview-kepala-nama" class="font-extrabold" style="font-size: 9.6px;">SUMARNO, S.E., Ak., M.M.</div>
+                                            <div id="preview-kepala-pangkat" class="font-semibold" style="font-size: 8.8px;">Pembina Utama Madya</div>
+                                            <div class="font-semibold" style="font-size: 8.8px;">NIP <span id="preview-kepala-nip">197005141992021001</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Logika JavaScript -->
+    <script>
+        const STORAGE_KEY = 'id_card_asn_jateng_draft';
+
+        /**
+         * Menampilkan notifikasi toast di pojok kanan bawah
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            msg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        /**
+         * Berpindah antara tab input Depan dan Belakang
+         */
+        function switchTab(tab) {
+            const frontTab = document.getElementById('tab-front');
+            const backTab = document.getElementById('tab-back');
+            const frontBtn = document.getElementById('tab-btn-front');
+            const backBtn = document.getElementById('tab-btn-back');
+
+            if (tab === 'front') {
+                frontTab.classList.remove('hidden');
+                backTab.classList.add('hidden');
+                frontBtn.classList.add('text-red-700', 'border-red-700', 'bg-white');
+                frontBtn.classList.remove('text-slate-500', 'border-transparent');
+                backBtn.classList.remove('text-red-700', 'border-red-700', 'bg-white');
+                backBtn.classList.add('text-slate-500', 'border-transparent');
+            } else {
+                backTab.classList.remove('hidden');
+                frontTab.classList.add('hidden');
+                backBtn.classList.add('text-red-700', 'border-red-700', 'bg-white');
+                backBtn.classList.remove('text-slate-500', 'border-transparent');
+                frontBtn.classList.remove('text-red-700', 'border-red-700', 'bg-white');
+                frontBtn.classList.add('text-slate-500', 'border-transparent');
+            }
+        }
+
+        /**
+         * Memperbarui seluruh teks pada preview kartu depan & belakang
+         * Nama dan NIP bagian depan otomatis tersinkronisasi ke bagian belakang
+         */
+        function updateCard() {
+            const opd = document.getElementById('input-opd').value || '-';
+            const nama = document.getElementById('input-nama').value || '-';
+            const nip = document.getElementById('input-nip').value || '-';
+
+            // Update Bagian Depan
+            document.getElementById('preview-opd').textContent = opd;
+            document.getElementById('preview-nama-depan').textContent = nama;
+            document.getElementById('preview-nip-depan').textContent = nip;
+
+            // Sinkronisasi Otomatis ke Bagian Belakang
+            document.getElementById('preview-nama-belakang').textContent = nama;
+            document.getElementById('preview-nip-belakang').textContent = nip;
+
+            // Update Field Lainnya Bagian Belakang
+            document.getElementById('preview-jabatan').textContent = document.getElementById('input-jabatan').value || '-';
+            document.getElementById('preview-unit').textContent = document.getElementById('input-unit').value || '-';
+            document.getElementById('preview-goldar').textContent = document.getElementById('input-goldar').value || '-';
+            document.getElementById('preview-alamat').textContent = document.getElementById('input-alamat').value || '-';
+
+            // Update Kepala Perangkat Daerah
+            document.getElementById('preview-kepala-jabatan').textContent = document.getElementById('input-kepala-jabatan').value || '-';
+            document.getElementById('preview-kepala-nama').textContent = document.getElementById('input-kepala-nama').value || '-';
+            document.getElementById('preview-kepala-pangkat').textContent = document.getElementById('input-kepala-pangkat').value || '-';
+            document.getElementById('preview-kepala-nip').textContent = document.getElementById('input-kepala-nip').value || '-';
+        }
+
+        /**
+         * Menangani upload file gambar (Foto ASN atau Stempel TTE)
+         */
+        function handleImageUpload(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                if (target === 'photo') {
+                    const img = document.getElementById('preview-photo');
+                    img.src = dataUrl;
+                    img.classList.remove('hidden');
+                    document.getElementById('photo-placeholder').classList.add('hidden');
+                    showToast('Foto ASN berhasil diunggah');
+                } else if (target === 'tte') {
+                    const tteImg = document.getElementById('preview-tte-img');
+                    tteImg.src = dataUrl;
+                    tteImg.classList.remove('hidden');
+                    document.getElementById('tte-placeholder').classList.add('hidden');
+                    showToast('Gambar TTE berhasil diperbarui');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Mereset foto ASN kembali ke siluet default
+         */
+        function resetPhoto() {
+            const img = document.getElementById('preview-photo');
+            img.src = '';
+            img.classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('input-photo').value = '';
+            showToast('Foto dikembalikan ke siluet default');
+        }
+
+        /**
+         * Menyimpan seluruh data formulir dan gambar ke LocalStorage
+         * serta menyinkronkan data teks ke Google Spreadsheet jika berjalan di Apps Script
+         */
+        function saveToLocalStorage() {
+            const photoImg = document.getElementById('preview-photo');
+            const tteImg = document.getElementById('preview-tte-img');
+
+            const data = {
+                opd: document.getElementById('input-opd').value,
+                nama: document.getElementById('input-nama').value,
+                nip: document.getElementById('input-nip').value,
+                jabatan: document.getElementById('input-jabatan').value,
+                goldar: document.getElementById('input-goldar').value,
+                unit: document.getElementById('input-unit').value,
+                alamat: document.getElementById('input-alamat').value,
+                kepalaJabatan: document.getElementById('input-kepala-jabatan').value,
+                kepalaNama: document.getElementById('input-kepala-nama').value,
+                kepalaPangkat: document.getElementById('input-kepala-pangkat').value,
+                kepalaNip: document.getElementById('input-kepala-nip').value,
+                photo: !photoImg.classList.contains('hidden') ? photoImg.src : null,
+                tte: !tteImg.classList.contains('hidden') ? tteImg.src : null
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                // Sinkronisasi ke Google Apps Script (Kode.gs) jika dijalankan sebagai Web App
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    showToast('Menyimpan ke Google Spreadsheet...');
+                    const sheetPayload = { ...data };
+                    delete sheetPayload.photo;
+                    delete sheetPayload.tte;
+                    google.script.run
+                        .withSuccessHandler(function(res) {
+                            showToast(res && res.message ? res.message : 'Tersimpan di Spreadsheet & Browser!');
+                        })
+                        .withFailureHandler(function() {
+                            showToast('Tersimpan di browser (gagal sinkron ke Spreadsheet).');
+                        })
+                        .saveDataToSheet(sheetPayload);
+                } else {
+                    showToast('Data berhasil disimpan ke LocalStorage!');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan (ukuran foto mungkin terlalu besar).');
+            }
+        }
+
+        /**
+         * Memuat data dari LocalStorage / Google Spreadsheet secara otomatis saat halaman dibuka
+         */
+        function applyLoadedData(data) {
+            if (!data) return;
+            if (data.opd !== undefined) document.getElementById('input-opd').value = data.opd;
+            if (data.nama !== undefined) document.getElementById('input-nama').value = data.nama;
+            if (data.nip !== undefined) document.getElementById('input-nip').value = data.nip;
+            if (data.jabatan !== undefined) document.getElementById('input-jabatan').value = data.jabatan;
+            if (data.goldar !== undefined) document.getElementById('input-goldar').value = data.goldar;
+            if (data.unit !== undefined) document.getElementById('input-unit').value = data.unit;
+            if (data.alamat !== undefined) document.getElementById('input-alamat').value = data.alamat;
+            if (data.kepalaJabatan !== undefined) document.getElementById('input-kepala-jabatan').value = data.kepalaJabatan;
+            if (data.kepalaNama !== undefined) document.getElementById('input-kepala-nama').value = data.kepalaNama;
+            if (data.kepalaPangkat !== undefined) document.getElementById('input-kepala-pangkat').value = data.kepalaPangkat;
+            if (data.kepalaNip !== undefined) document.getElementById('input-kepala-nip').value = data.kepalaNip;
+
+            if (data.photo) {
+                const img = document.getElementById('preview-photo');
+                img.src = data.photo;
+                img.classList.remove('hidden');
+                document.getElementById('photo-placeholder').classList.add('hidden');
+            }
+            if (data.tte) {
+                const tteImg = document.getElementById('preview-tte-img');
+                tteImg.src = data.tte;
+                tteImg.classList.remove('hidden');
+                document.getElementById('tte-placeholder').classList.add('hidden');
+            }
+
+            updateCard();
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    applyLoadedData(JSON.parse(saved));
+                    showToast('Draft tersimpan berhasil dimuat kembali.');
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            // Jika berjalan di Google Apps Script, sinkronkan data terakhir dari Spreadsheet
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(sheetData) {
+                        if (sheetData) {
+                            applyLoadedData(sheetData);
+                        }
+                    })
+                    .getLatestDataFromSheet();
+            }
+
+            // Pastikan Nama & NIP belakang langsung sinkron dengan input depan saat awal dimuat
+            updateCard();
+        }
+
+        // Muat draft tersimpan saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', loadFromLocalStorage);
+
+        /**
+         * Mengunduh elemen kartu (depan atau belakang) menjadi file PNG beresolusi tinggi
+         * Menonaktifkan sementara transform scale agar SVG background atas & bawah tidak terpotong
+         */
+        function downloadCard(elementId, filename) {
+            const cardEl = document.getElementById(elementId);
+            const wrapper = cardEl.closest('.preview-wrapper');
+            const originalTransform = wrapper ? wrapper.style.transform : '';
+            const originalMargin = wrapper ? wrapper.style.margin : '';
+
+            showToast('Menyiapkan file gambar PNG...');
+
+            // Reset scale sementara agar posisi absolut di html2canvas presisi
+            if (wrapper) {
+                wrapper.style.transform = 'none';
+                wrapper.style.margin = '0';
+            }
+
+            // Beri jeda sangat singkat agar browser selesai repaint sebelum capture
+            setTimeout(() => {
+                html2canvas(cardEl, {
+                    scale: 4, // Resolusi tinggi agar tajam saat dicetak
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: -window.scrollY,
+                    width: cardEl.offsetWidth,
+                    height: cardEl.offsetHeight
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `${filename}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast(`${filename}.png berhasil diunduh!`);
+                }).catch(err => {
+                    console.error(err);
+                    showToast('Gagal mengunduh. Gunakan fitur Cetak/PDF.');
+                }).finally(() => {
+                    // Kembalikan tampilan preview ke ukuran semula
+                    if (wrapper) {
+                        wrapper.style.transform = originalTransform;
+                        wrapper.style.margin = originalMargin;
+                    }
+                });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
