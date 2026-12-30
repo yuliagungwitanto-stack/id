@@ -63,24 +63,32 @@
             display: block;
         }
 
-        /* Ukuran presisi foto ASN: 2 cm x 3 cm dengan latar abu-abu */
+        /* Ukuran presisi foto ASN dengan latar abu-abu */
         .id-photo-box {
-            width: 2.55cm;
-            height: 3.8cm;
+            width: 2.4cm;
+            height: 3.2cm;
+            position: relative;
             background-color: #a3a3a3;
             border-radius: 0.15cm;
             overflow: hidden;
             display: flex;
             align-items: flex-end;
             justify-content: center;
+            flex-shrink: 0;
             box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
         }
 
         .id-photo-box img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center top;
+            object-position: center center;
+        }
+
+        .id-photo-box img.hidden {
+            display: none !important;
         }
 
         /* Skala preview di layar agar nyaman dilihat (tidak mempengaruhi ukuran print) */
@@ -321,14 +329,14 @@
                                     </div>
 
                                     <!-- Header Teks Instansi -->
-                                    <div class="text-slate-900 font-extrabold uppercase leading-[1.15] tracking-tight mb-[0.62cm]" style="font-size: 10.5px;">
+                                    <div class="text-slate-900 font-extrabold uppercase leading-[1.15] tracking-tight mb-[0.35cm]" style="font-size: 10.5px;">
                                         <div>PEMERINTAH</div>
                                         <div>PROVINSI JAWA TENGAH</div>
                                         <div id="preview-opd" class="mt-[1px]">DINAS PENDIDIKAN</div>
                                     </div>
 
-                                    <!-- Kotak Foto ASN (Diperbesar proporsional, Latar Abu-abu) -->
-                                    <div class="id-photo-box mb-[0.58cm]">
+                                    <!-- Kotak Foto ASN (Presisi, Latar Abu-abu) -->
+                                    <div class="id-photo-box mb-[0.32cm]">
                                         <img id="preview-photo" src="" alt="Foto ASN" class="hidden">
                                         <!-- Siluet Default bila foto belum diupload -->
                                         <svg id="photo-placeholder" class="w-full h-full text-black mt-2" viewBox="0 0 100 130" fill="currentColor">
